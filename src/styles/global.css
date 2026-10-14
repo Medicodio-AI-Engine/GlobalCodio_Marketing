@@ -5705,6 +5705,7 @@ section#letter.sec{padding-top:calc(var(--sec-py) * 0.4);}
 }
 .audit-founder-portrait-img{
   width:100%;
+  height:auto; /* the width/height attrs are a presentational hint; without this the 1050px height wins and aspect-ratio is ignored */
   display:block;
   object-fit:cover;
   object-position:center top;
@@ -5746,10 +5747,10 @@ section#letter.sec{padding-top:calc(var(--sec-py) * 0.4);}
     max-width:calc(340px * var(--ui-scale));
     margin:0 auto;
   }
-  .audit-founder-portrait-img{aspect-ratio:3/2;}
+  /* Stacked layout: square crop keeps the badge below the chin */
+  .audit-founder-portrait-img{aspect-ratio:1/1;}
 }
 @media(max-width:480px){
-  .audit-founder-portrait-img{aspect-ratio:4/3;}
   .audit-founder-cta{flex-direction:column;align-items:flex-start;}
 }
 
