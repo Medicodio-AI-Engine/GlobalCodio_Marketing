@@ -339,6 +339,8 @@ export default function CodioOps() {
                   alt="Umesh Vaidyamath"
                   width={48}
                   height={48}
+                  loading="lazy"
+                  decoding="async"
                   style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                 />
               </div>

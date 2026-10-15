@@ -137,7 +137,13 @@ export function ConsentManager() {
 
       {/* ── Preferences modal ──────────────────────────────────── */}
       {modalOpen && (
-        <div className="gc-overlay" onClick={closeModal}>
+        // Backdrop click closes the modal; Escape (handled above) is the keyboard
+        // equivalent, so the backdrop itself needs no key handler.
+        <div
+          className="gc-overlay"
+          role="presentation"
+          onClick={(e) => { if (e.target === e.currentTarget) closeModal(); }}
+        >
           <div
             className="gc-modal"
             role="dialog"
@@ -145,7 +151,6 @@ export function ConsentManager() {
             aria-labelledby="gc-modal-title"
             tabIndex={-1}
             ref={dialogRef}
-            onClick={(e) => e.stopPropagation()}
           >
             <div className="gc-modal-head">
               <h2 id="gc-modal-title" className="display" style={{ fontSize: 'var(--text-display-md)' }}>

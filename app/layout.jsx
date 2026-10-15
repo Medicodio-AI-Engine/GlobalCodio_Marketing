@@ -40,6 +40,8 @@ export const metadata = {
   },
   description: 'Immigration law firms and corporate teams get their own AI workforce, built, deployed and managed end-to-end by GlobalCodio. Cut costs and grow revenue.',
   keywords: ['AI workforce global immigration', 'immigration law firm software', 'immigration case management', 'managed technology operations', 'immigration automation'],
+  // favicon.ico, icon.svg and apple-icon.png in app/ are emitted automatically.
+  manifest: '/manifest.webmanifest',
   authors: [{ name: 'GlobalCodio' }],
   creator: 'GlobalCodio',
   openGraph: {

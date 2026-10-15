@@ -165,6 +165,8 @@ const portableComponents = {
           <img
             src={url}
             alt={value.alt || ''}
+            loading="lazy"
+            decoding="async"
             style={{ width: '100%', borderRadius: 'calc(12px * var(--ui-scale))', objectFit: 'cover' }}
           />
           {value.caption && (
@@ -339,7 +341,20 @@ export default function BlogPost({ sanityPost, slug }) {
   if (!post) return <NotFound />;
 
   const isSanity = !!post.body; // body is portable text array from Sanity
-  const featuredImageUrl = resolveImageUrl(post.featuredImage ?? post.image, 1400);
+  const featuredImage = post.featuredImage ?? post.image;
+  const featuredImageUrl = resolveImageUrl(featuredImage, 1400);
+  // Responsive candidates from the Sanity CDN so phones are not handed the
+  // 1400px render. Only possible for Sanity image objects, not plain URLs.
+  const featuredImageSrcSet =
+    featuredImage && typeof featuredImage !== 'string'
+      ? [700, 1000, 1400]
+          .map((w) => {
+            const u = resolveImageUrl(featuredImage, w);
+            return u ? `${u} ${w}w` : null;
+          })
+          .filter(Boolean)
+          .join(', ')
+      : undefined;
 
   const formattedDate = post.publishedAt
     ? new Date(post.publishedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
@@ -407,6 +422,7 @@ export default function BlogPost({ sanityPost, slug }) {
                 src={authorImageUrl}
                 alt={post.author?.name}
                 width={44} height={44}
+                decoding="async"
                 style={{ borderRadius: '50%', objectFit: 'cover', flexShrink: 0, border: '2px solid var(--blue-soft)' }}
               />
             )}
@@ -425,7 +441,13 @@ export default function BlogPost({ sanityPost, slug }) {
             <div style={{ marginTop: 'var(--space-2xl)', width: '100%', maxWidth: '80ch', marginInline: 'auto' }}>
               <img
                 src={featuredImageUrl}
+                srcSet={featuredImageSrcSet}
+                sizes="(max-width: 860px) 100vw, 80ch"
                 alt={post.title}
+                // Largest Contentful Paint candidate on every post: fetch it first.
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
                 style={{
                   width: '100%',
                   borderRadius: 'calc(16px * var(--ui-scale))',

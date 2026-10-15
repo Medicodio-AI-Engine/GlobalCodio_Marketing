@@ -86,7 +86,7 @@ const CaseAssistantMock = () => {
       <header className="case-assistant-mock__head">
         <div className="case-assistant-mock__brand">
           <span className="case-assistant-mock__logo">
-            <img src="/assets/codio.svg" alt="" width={22} height={22} draggable={false} />
+            <img src="/assets/codio.svg" alt="" width={22} height={22} loading="lazy" decoding="async" draggable={false} aria-hidden="true" />
           </span>
           <div className="case-assistant-mock__meta">
             <span className="case-assistant-mock__title">Case Assistant</span>
@@ -112,7 +112,7 @@ const CaseAssistantMock = () => {
               animate="show"
             >
               <span className={`case-assistant-msg__avatar${isAttorney ? ' case-assistant-msg__avatar--user' : ' case-assistant-msg__avatar--ai'}`} aria-hidden="true">
-                {isAttorney ? <User size={16} strokeWidth={2} /> : <img src="/assets/codio.svg" alt="" width={19} height={19} draggable={false} />}
+                {isAttorney ? <User size={16} strokeWidth={2} /> : <img src="/assets/codio.svg" alt="" width={19} height={19} loading="lazy" decoding="async" draggable={false} aria-hidden="true" />}
               </span>
               <div className="case-assistant-msg__stack">
                 <div className="case-assistant-msg__bubble">{msg.text}</div>
@@ -123,7 +123,7 @@ const CaseAssistantMock = () => {
       </div>
 
       <footer className="case-assistant-mock__composer">
-        <img src="/assets/codio.svg" alt="" width={22} height={22} draggable={false} className="case-assistant-mock__composer-icon" aria-hidden="true" />
+        <img src="/assets/codio.svg" alt="" width={22} height={22} loading="lazy" decoding="async" draggable={false} className="case-assistant-mock__composer-icon" aria-hidden="true" />
         <span className="case-assistant-mock__composer-placeholder">Ask anything…</span>
         <motion.span
           className="case-assistant-mock__send"

@@ -6,7 +6,8 @@
     "studio": "sanity dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint .",
+    "test": "node --test \"tests/**/*.test.mjs\""
   },
   "dependencies": {
     "@animateicons/react": "^0.3.3",

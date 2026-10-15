@@ -68,7 +68,7 @@ export default function PlatformLegalDoc({ doc }) {
                 <div
                   key={section.id}
                   id={section.id}
-                  /* eslint-disable-next-line react/no-danger -- sanitized in lib/platformLegal.js */
+                  /* HTML is sanitized in lib/platformLegal.js before it reaches here. */
                   dangerouslySetInnerHTML={{ __html: section.html }}
                 />
               ))

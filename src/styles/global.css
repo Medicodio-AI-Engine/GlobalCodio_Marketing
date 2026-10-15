@@ -7403,15 +7403,41 @@ section#letter.sec{padding-top:calc(var(--sec-py) * 0.4);}
   .gc-modal-actions .btn{flex:1;}
 }
 
-/* About page corporate-structure disclosure. 16px floor and a 70ch measure, the
-   same readability rules the legal pages use - it carries the same kind of
-   information and gets read by the same kind of reviewer. */
-.about-disclosure{max-width:70ch;}
+/* About page corporate-structure disclosure. Shares the founder block's
+   two-column grid (same column split, same gap, same breakpoint) so the two
+   sections read as one continuous layout rather than a wide block followed by
+   an orphaned narrow paragraph. Body keeps the 16px floor and 70ch measure the
+   legal pages use - it carries the same kind of information. */
+.about-disclosure-sec{border-top:1px solid var(--line);}
+/* The founder section trims its bottom padding expecting the CTA band next;
+   with the disclosure in between, balance the top of this one to match. */
+#main-content .about-founder-sec + .about-disclosure-sec.sec{
+  padding-top:calc(var(--sec-py) * 0.4);
+  padding-bottom:calc(var(--sec-py) * 0.4);
+}
+.about-disclosure{
+  display:grid;
+  grid-template-columns:minmax(calc(280px * var(--ui-scale)),0.38fr) minmax(0,1fr);
+  gap:clamp(var(--space-4xl),6vw,var(--space-7xl));
+  align-items:start;
+}
+.about-disclosure-head{display:flex;flex-direction:column;gap:var(--space-md);}
+.about-disclosure-title{
+  font-size:var(--text-display-md);
+  letter-spacing:-0.02em;
+  line-height:1.1;
+  margin:0;
+}
+.about-disclosure-copy{max-width:70ch;}
 .about-disclosure-body{
   font-size:16px;
   line-height:1.75;
   color:var(--ink-3);
   margin:var(--space-md) 0 0;
 }
+.about-disclosure-copy .about-disclosure-body:first-child{margin-top:0;}
 .about-disclosure-body strong{color:var(--ink-2);font-weight:600;}
 .about-disclosure-body a{color:var(--blue);font-weight:500;}
+@media(max-width:900px){
+  .about-disclosure{grid-template-columns:1fr;gap:var(--space-xl);}
+}

@@ -119,7 +119,9 @@ export const Nav = () => {
     const onKey = (e) => { if (e.key === 'Escape') closeMenu(); };
     window.addEventListener('keydown', onKey);
     closeBtnRef.current?.focus();
-    return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', onKey); menuToggleRef.current?.focus(); };
+    // Capture the toggle now: the ref may point elsewhere by the time cleanup runs.
+    const toggle = menuToggleRef.current;
+    return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', onKey); toggle?.focus(); };
   }, [menuOpen, closeMenu]);
 
   const surface = scrolled || menuOpen

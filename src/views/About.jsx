@@ -188,24 +188,33 @@ export default function About() {
           procurement, or security due diligence) that lands on /about should be
           able to establish the legal entity behind the product without having
           to read a legal page. */}
-      <Section id="corporate" tone="sec-surface">
+      <Section id="corporate" tone="sec-surface" className="about-disclosure-sec">
+        {/* Same two-column grid as the founder block above so the page keeps one
+            rhythm: label + heading in the aside column, prose in the body column. */}
         <div className="about-disclosure reveal">
-          <SectionEyebrow>Corporate Information</SectionEyebrow>
-          <p className="about-disclosure-body">
-            GlobalCodio is a product of <strong>Medicodio Inc.</strong>, a Delaware corporation, which
-            operates this website and is the contracting entity for all GlobalCodio products and
-            services. Medicodio Inc. holds ISO 27001 certification and maintains offices in San Ramon,
-            California and Bangalore, India. Its registered office is 16192 Coastal Hwy, Lewes,
-            DE 19958, USA.
-          </p>
-          <p className="about-disclosure-body">
-            Website terms and privacy practices are described in our{' '}
-            <SmartLink href="/terms">Website Terms of Use</SmartLink> and{' '}
-            <SmartLink href="/privacy-policy">Website Privacy Policy</SmartLink>. Use of the
-            GlobalCodio platform is governed by the{' '}
-            <SmartLink href="/platform-terms">Platform Terms of Service</SmartLink> and{' '}
-            <SmartLink href="/platform-privacy">Platform Privacy Policy</SmartLink>.
-          </p>
+          <div className="about-disclosure-head">
+            <SectionEyebrow>Corporate Information</SectionEyebrow>
+            <h2 id="about-corporate-heading" className="display about-disclosure-title">
+              The company behind <em className="text-grad-blue" style={{ fontStyle: 'italic' }}>GlobalCodio.</em>
+            </h2>
+          </div>
+          <div className="about-disclosure-copy">
+            <p className="about-disclosure-body">
+              GlobalCodio is a product of <strong>Medicodio Inc.</strong>, a Delaware corporation, which
+              operates this website and is the contracting entity for all GlobalCodio products and
+              services. Medicodio Inc. holds ISO 27001 certification and maintains offices in San Ramon,
+              California and Bangalore, India. Its registered office is 16192 Coastal Hwy, Lewes,
+              DE 19958, USA.
+            </p>
+            <p className="about-disclosure-body">
+              Website terms and privacy practices are described in our{' '}
+              <SmartLink href="/terms">Website Terms of Use</SmartLink> and{' '}
+              <SmartLink href="/privacy-policy">Website Privacy Policy</SmartLink>. Use of the
+              GlobalCodio platform is governed by the{' '}
+              <SmartLink href="/platform-terms">Platform Terms of Service</SmartLink> and{' '}
+              <SmartLink href="/platform-privacy">Platform Privacy Policy</SmartLink>.
+            </p>
+          </div>
         </div>
       </Section>
 

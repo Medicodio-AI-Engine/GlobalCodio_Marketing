@@ -228,7 +228,7 @@ const PostCard = ({ post, featured = false }) => {
         <div style={{ marginTop: 'auto', paddingTop: 'calc(14px * var(--ui-scale))', borderTop: '1px solid var(--line)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-sm)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 'calc(8px * var(--ui-scale))' }}>
             {authorImageUrl ? (
-              <img src={authorImageUrl} alt={post.author?.name ?? ''} width={28} height={28}
+              <img src={authorImageUrl} alt={post.author?.name ?? ''} width={28} height={28} loading="lazy" decoding="async"
                 style={{ borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }}
                 onError={e => { e.currentTarget.style.display = 'none'; }}
               />

@@ -1,7 +1,37 @@
 import { Resend } from 'resend';
 import { saveFormSubmission } from '../../../lib/sanity';
+import {
+  escapeHtml,
+  validateContactPayload,
+  isHoneypotTripped,
+  createRateLimiter,
+  clientIpFromHeaders,
+} from '../../../lib/contactValidation.js';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
+
+// 5 submissions per IP per 10 minutes. In-memory, so it is per serverless
+// instance - a ceiling against scripted abuse, not an exact global quota.
+const limiter = createRateLimiter({ max: 5, windowMs: 10 * 60 * 1000 });
+
+// Client-supplied attribution values are free text from the browser: cap their
+// length so a hostile client cannot pad the email or the Sanity document.
+const META_MAX = 500;
+function sanitiseMeta(meta) {
+  if (!meta || typeof meta !== 'object' || Array.isArray(meta)) return {};
+  const out = {};
+  for (const [key, value] of Object.entries(meta)) {
+    if (typeof value === 'string') out[key] = value.slice(0, META_MAX);
+  }
+  return out;
+}
+
+/** HTML-escape every string value of an object (one level deep). */
+function escapeAll(obj) {
+  return Object.fromEntries(
+    Object.entries(obj).map(([k, v]) => [k, typeof v === 'string' ? escapeHtml(v) : v]),
+  );
+}
 
 // ── Branded email template ────────────────────────────────────────────────────
 function buildEmailHtml({ fullName, workEmail, orgName, website, howHeard, message, context = {} }) {
@@ -202,14 +232,37 @@ function buildContext(request, meta = {}) {
 }
 
 export async function POST(request) {
-  const body = await request.json();
-  const { fullName, workEmail, orgName, website, howHeard, message, meta } = body;
-
-  if (!fullName || !workEmail || !orgName || !website || !howHeard) {
-    return Response.json({ error: 'Missing required fields' }, { status: 400 });
+  // Rate limit first so a flood is rejected before any parsing or I/O.
+  const ip = clientIpFromHeaders(request.headers);
+  const limit = limiter.check(ip);
+  if (!limit.allowed) {
+    return Response.json(
+      { error: 'Too many submissions. Please try again later.' },
+      { status: 429, headers: { 'Retry-After': String(limit.retryAfterSeconds) } },
+    );
   }
 
-  const context = buildContext(request, meta);
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json({ error: 'Invalid request body' }, { status: 400 });
+  }
+
+  // Honeypot: a hidden field only bots fill. Respond as if it succeeded so the
+  // bot learns nothing, but send nothing and store nothing.
+  if (isHoneypotTripped(body)) {
+    console.info('[contact] Honeypot tripped - submission dropped:', ip);
+    return Response.json({ ok: true });
+  }
+
+  const validation = validateContactPayload(body);
+  if (!validation.ok) {
+    return Response.json({ error: validation.error }, { status: 400 });
+  }
+  const { fullName, workEmail, orgName, website, howHeard, message } = validation.data;
+
+  const context = buildContext(request, sanitiseMeta(body.meta));
 
   // Save to Sanity first (non-blocking on failure - email is the critical path)
   try {
@@ -240,7 +293,13 @@ export async function POST(request) {
       to,
       replyTo: workEmail,
       subject: `New enquiry from ${fullName} - ${orgName}`,
-      html: buildEmailHtml({ fullName, workEmail, orgName, website, howHeard, message, context }),
+      // Every interpolated value is HTML-escaped: the submitter controls all of
+      // the form fields and the attribution meta, and the geo headers are
+      // external input too. The template itself contains no user-controlled markup.
+      html: buildEmailHtml({
+        ...escapeAll({ fullName, workEmail, orgName, website, howHeard, message }),
+        context: escapeAll(context),
+      }),
     });
     if (error) {
       console.error('[contact] Resend rejected the send:', {

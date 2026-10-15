@@ -7,6 +7,7 @@ import { Navigation, ArrowRight } from 'lucide-react';
 import { MailIcon, MapPinIcon, ExternalLinkIcon } from '@animateicons/react/lucide';
 import { ICON_PALETTE, ICON_SHADOW_LG } from '../../lib/tokens';
 import { getAttribution } from '../../lib/attribution';
+import { LIMITS, HONEYPOT_FIELD, HOW_HEARD_OPTIONS } from '../../lib/contactValidation';
 
 const OFFICES = [
   {
@@ -21,7 +22,10 @@ const OFFICES = [
   },
 ];
 
-const HOW_DID_YOU_HEAR = ['LinkedIn', 'Google', 'Email', 'Webinar', 'Conference', 'Referral', 'Other'];
+// Single source of truth shared with the API route, which rejects anything else.
+const HOW_DID_YOU_HEAR = HOW_HEARD_OPTIONS;
+
+const EMPTY_FORM = { fullName: '', workEmail: '', orgName: '', website: '', howHeard: '', message: '', [HONEYPOT_FIELD]: '' };
 
 /* ─── Shared input style ─────────────────────────────────────────────────── */
 const field = {
@@ -123,7 +127,7 @@ function InfoCard({ icon: Icon, tag, children, action, palIdx = 0 }) {
 
 /* ─── Page ───────────────────────────────────────────────────────────────── */
 export default function Contact() {
-  const [form, setForm] = useState({ fullName: '', workEmail: '', orgName: '', website: '', howHeard: '', message: '' });
+  const [form, setForm] = useState(EMPTY_FORM);
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -135,7 +139,7 @@ export default function Contact() {
     if (!submitted) return;
     const timer = setTimeout(() => {
       setSubmitted(false);
-      setForm({ fullName: '', workEmail: '', orgName: '', website: '', howHeard: '', message: '' });
+      setForm(EMPTY_FORM);
     }, 5000);
     return () => clearTimeout(timer);
   }, [submitted]);
@@ -154,10 +158,19 @@ export default function Contact() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...form, meta }),
       });
-      if (!res.ok) throw new Error('Send failed');
+      if (!res.ok) {
+        // Surface the server's validation / rate-limit reason when it gives one.
+        const payload = await res.json().catch(() => null);
+        throw new Error(payload?.error || 'Send failed');
+      }
       setSubmitted(true);
-    } catch {
-      setError('Something went wrong. Please try emailing us directly at info@globalcodio.ai');
+    } catch (err) {
+      const reason = err instanceof Error && err.message !== 'Send failed' ? err.message : '';
+      setError(
+        reason
+          ? `${reason}. If this keeps happening, email us directly at info@globalcodio.ai`
+          : 'Something went wrong. Please try emailing us directly at info@globalcodio.ai',
+      );
     } finally {
       setLoading(false);
     }
@@ -240,15 +253,32 @@ export default function Contact() {
                 </p>
               </div>
 
+              {/* Honeypot: off-screen, not focusable, ignored by humans and screen
+                  readers; bots that autofill every input trip it and the API
+                  silently drops the submission. */}
+              <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', top: 'auto', width: 1, height: 1, overflow: 'hidden' }}>
+                <label>
+                  Fax number
+                  <input
+                    type="text"
+                    name={HONEYPOT_FIELD}
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={form[HONEYPOT_FIELD]}
+                    onChange={set(HONEYPOT_FIELD)}
+                  />
+                </label>
+              </div>
+
               {/* Full name + Work email */}
               <div className="contact-form-row">
                 <label style={lbl}>
                   <span style={ltext}>Full Name <span style={{ color: 'var(--blue)' }}>*</span></span>
-                  <input type="text" required placeholder="Jane Smith" value={form.fullName} onChange={set('fullName')} style={field} />
+                  <input type="text" required maxLength={LIMITS.fullName} autoComplete="name" placeholder="Jane Smith" value={form.fullName} onChange={set('fullName')} style={field} />
                 </label>
                 <label style={lbl}>
                   <span style={ltext}>Work Email <span style={{ color: 'var(--blue)' }}>*</span></span>
-                  <input type="email" required placeholder="jane@yourfirm.com" value={form.workEmail} onChange={set('workEmail')} style={field} />
+                  <input type="email" required maxLength={LIMITS.workEmail} autoComplete="email" placeholder="jane@yourfirm.com" value={form.workEmail} onChange={set('workEmail')} style={field} />
                 </label>
               </div>
 
@@ -256,11 +286,11 @@ export default function Contact() {
               <div className="contact-form-row">
                 <label style={lbl}>
                   <span style={ltext}>Organization Name <span style={{ color: 'var(--blue)' }}>*</span></span>
-                  <input type="text" required placeholder="Smith Immigration Law" value={form.orgName} onChange={set('orgName')} style={field} />
+                  <input type="text" required maxLength={LIMITS.orgName} autoComplete="organization" placeholder="Smith Immigration Law" value={form.orgName} onChange={set('orgName')} style={field} />
                 </label>
                 <label style={lbl}>
                   <span style={ltext}>Company Website <span style={{ color: 'var(--blue)' }}>*</span></span>
-                  <input type="url" required placeholder="https://yourfirm.com" value={form.website} onChange={set('website')} style={field} />
+                  <input type="url" required maxLength={LIMITS.website} autoComplete="url" placeholder="https://yourfirm.com" value={form.website} onChange={set('website')} style={field} />
                 </label>
               </div>
 
@@ -287,13 +317,13 @@ export default function Contact() {
               {/* Message - grows to fill remaining form height */}
               <label style={{ ...lbl, flex: 1, minHeight: 0 }}>
                 <span style={{ ...ltext, display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-                  <span>Tell Us More</span>
+                  Tell Us More
                   <span style={{ fontSize: 'calc(11px * var(--ui-scale))', color: 'var(--ink-3)', fontWeight: 400, textTransform: 'none', letterSpacing: 0 }}>
-                    {form.message.length} / 1000
+                    {form.message.length.toLocaleString()} / {LIMITS.message.toLocaleString()}
                   </span>
                 </span>
                 <textarea
-                  maxLength={1000}
+                  maxLength={LIMITS.message}
                   placeholder="Tell us about your firm, current tech stack, or what you're looking to solve…"
                   value={form.message}
                   onChange={set('message')}
