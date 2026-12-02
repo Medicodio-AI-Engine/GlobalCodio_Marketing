@@ -7510,44 +7510,82 @@ html:has(.event-modal[open]){ overflow:hidden; }
   flex-direction:column;
   justify-content:center;
   gap:calc(18px * var(--ui-scale));
-  padding:calc(44px * var(--ui-scale)) calc(40px * var(--ui-scale));
-}
-.event-modal-eyebrow{ display:flex; align-items:center; gap:calc(12px * var(--ui-scale)); flex-wrap:wrap; }
-.event-modal-kicker{
-  font-family:var(--mono);
-  font-size:calc(11px * var(--ui-scale));
-  font-weight:600;
-  letter-spacing:.08em;
-  text-transform:uppercase;
-  color:var(--muted);
+  /* Keep the copy no taller than the poster beside it, or the poster stops short
+     of the panel's bottom edge and leaves a pale strip. */
+  padding:calc(40px * var(--ui-scale)) calc(40px * var(--ui-scale));
 }
 .event-modal-title{
   margin:0;
   font-family:var(--display);
   font-weight:400;
-  font-size:calc(44px * var(--ui-scale));
-  line-height:1.05;
+  font-size:calc(50px * var(--ui-scale));
+  line-height:1.04;
   letter-spacing:-.01em;
   color:var(--ink);
   text-wrap:balance;
 }
+/* The ask ("meet our team") carries the colour; the display face has no italic. */
+.event-modal-title em{ font-style:normal; color:var(--blue); }
+.event-modal-lead{
+  margin:0;
+  max-width:36ch;
+  font-family:var(--sans);
+  font-size:calc(16.5px * var(--ui-scale));
+  line-height:1.5;
+  color:var(--ink-3);
+  text-wrap:pretty;
+}
+.event-modal-lead strong{ color:var(--ink); font-weight:600; }
 .event-modal-meta{
   list-style:none;
   margin:0;
   padding:0;
   display:flex;
-  flex-direction:column;
-  gap:calc(10px * var(--ui-scale));
+  flex-wrap:wrap;
+  gap:calc(8px * var(--ui-scale)) calc(22px * var(--ui-scale));
   font-family:var(--sans);
-  font-size:calc(15.5px * var(--ui-scale));
+  font-size:calc(15px * var(--ui-scale));
   color:var(--ink-2);
 }
-.event-modal-meta li{ display:flex; align-items:center; gap:calc(10px * var(--ui-scale)); }
+.event-modal-meta li{ display:flex; align-items:center; gap:calc(8px * var(--ui-scale)); }
 .event-modal-meta svg{ flex-shrink:0; color:var(--blue); }
-.event-modal-format{
-  margin:0;
-  font-size:calc(14px * var(--ui-scale));
-  color:var(--muted);
+
+/* Booth call-out: the one thing a visitor should walk away knowing. */
+.event-modal-booth{
+  display:flex;
+  align-items:center;
+  gap:calc(14px * var(--ui-scale));
+  padding:calc(12px * var(--ui-scale)) calc(16px * var(--ui-scale));
+  border-radius:calc(16px * var(--ui-scale));
+  background:var(--blue-soft);
+  box-shadow:inset 0 0 0 1px rgba(25,80,198,.14);
+}
+.event-modal-booth-icon{
+  flex-shrink:0;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:calc(40px * var(--ui-scale));
+  height:calc(40px * var(--ui-scale));
+  border-radius:calc(12px * var(--ui-scale));
+  background:var(--blue);
+  color:#fff;
+}
+.event-modal-booth-copy{ display:flex; flex-direction:column; gap:calc(2px * var(--ui-scale)); min-width:0; }
+.event-modal-booth-label{
+  font-family:var(--mono);
+  font-size:calc(10.5px * var(--ui-scale));
+  font-weight:600;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--blue);
+}
+.event-modal-booth-value{
+  font-family:var(--sans);
+  font-size:calc(17px * var(--ui-scale));
+  font-weight:600;
+  line-height:1.25;
+  color:var(--ink);
 }
 .event-modal-actions{
   display:flex;
@@ -7599,7 +7637,8 @@ html:has(.event-modal[open]){ overflow:hidden; }
     border-radius:calc(12px * var(--ui-scale));
   }
   .event-modal-body{ padding:calc(26px * var(--ui-scale)) calc(24px * var(--ui-scale)) calc(28px * var(--ui-scale)); }
-  .event-modal-title{ font-size:calc(36px * var(--ui-scale)); }
+  .event-modal-title{ font-size:calc(38px * var(--ui-scale)); }
+  .event-modal-lead{ max-width:none; }
   .event-modal-actions .btn{ flex:1 1 100%; }
 }
 @media (prefers-reduced-motion:reduce){

@@ -36,7 +36,8 @@ function resolveHeroImage(images, eventName) {
 
 /**
  * First-visit announcement for the next upcoming event, shown over the home page.
- * Uses the event's first Sanity gallery image, plus its name, dates and location.
+ * Its message is an invitation: "stop by and meet our team in our booth". It pairs the
+ * event's first Sanity gallery image with the event name, dates, location and booth.
  *
  * `event` is the same object the EventBanner receives (see getNextEvent), so the
  * modal only appears inside the banner's 10-day pre-start window. Closing it
@@ -82,6 +83,7 @@ export function EventModal({ event }) {
       ref={dialogRef}
       className="event-modal"
       aria-labelledby="event-modal-title"
+      aria-describedby="event-modal-lead"
       onClose={() => setOpen(false)}
     >
       <div className={`event-modal-panel${hero ? ' has-image' : ''}`}>
@@ -102,24 +104,32 @@ export function EventModal({ event }) {
         )}
 
         <div className="event-modal-body">
-          <div className="event-modal-eyebrow">
-            {event.badge && (
-              <span className={`event-badge event-badge--${event.badgeTone || 'blue'}`}>{event.badge}</span>
-            )}
-            <span className="event-modal-kicker">Meet us in person</span>
-          </div>
-
-          <h2 id="event-modal-title" className="event-modal-title">{event.name}</h2>
+          {/* The invitation is the headline. The poster beside it already carries the
+              event's own name, date and city, so the copy here says what we want the
+              visitor to do rather than repeating it. */}
+          <h2 id="event-modal-title" className="event-modal-title">
+            Stop by and <em>meet our team</em>
+          </h2>
+          <p id="event-modal-lead" className="event-modal-lead">
+            Find us at the <strong>{event.name}</strong> and say hello.
+          </p>
 
           <ul className="event-modal-meta">
             <li><CalendarDays size={16} strokeWidth={2} aria-hidden="true" /><span>{event.dates}</span></li>
             <li><MapPin size={16} strokeWidth={2} aria-hidden="true" /><span>{event.location}</span></li>
-            {event.booth && (
-              <li><Store size={16} strokeWidth={2} aria-hidden="true" /><span>{event.booth}</span></li>
-            )}
           </ul>
 
-          {event.format && <p className="event-modal-format">{event.format}</p>}
+          {/* Always shown: "booth" is the point of the message. The booth number is an
+              optional Sanity field, so fall back to a visual cue when it isn't set. */}
+          <div className="event-modal-booth">
+            <span className="event-modal-booth-icon" aria-hidden="true">
+              <Store size={18} strokeWidth={2} />
+            </span>
+            <span className="event-modal-booth-copy">
+              <span className="event-modal-booth-label">Meet us at</span>
+              <span className="event-modal-booth-value">{event.booth || 'The GlobalCodio Booth'}</span>
+            </span>
+          </div>
 
           <div className="event-modal-actions">
             <SmartLink href={EVENTS_HREF} className="btn btn-primary" onClick={close}>
