@@ -327,8 +327,11 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,input:focus-v
   #agents,
   #service-layers,
   #what-you-get,
+  #what-youll-get,
   #challenges,
   #upcoming,
+  #events,
+  #standards,
   #contact-form,
   #the-problem,
   #why-network,
@@ -427,7 +430,7 @@ a:focus-visible,button:focus-visible,[role="button"]:focus-visible,input:focus-v
 }
 .sec-metrics,
 .sec-cs-stats{padding:calc(56px * var(--ui-scale)) 0;}
-#main-content .page-hero + #cs-stats.sec{padding-top:calc(var(--sec-py) * 0.5);}
+#main-content .page-hero + #cs-stats.sec{padding-top:calc(var(--sec-py) * 0.4);}
 #main-content #metrics.sec:has(+ #cta.sec-cta){
   padding-bottom:calc(var(--sec-py) * 0.5);
 }
@@ -2147,8 +2150,9 @@ section#letter.sec{padding-top:calc(var(--sec-py) * 0.4);}
   padding-top:calc(var(--sec-py) * 0.4);
 }
 
-/* Firms page - first section after hero */
-#main-content .page-hero + #what-you-get.sec{
+/* Firms + Free Tech Audit pages - first section after hero */
+#main-content .page-hero + #what-you-get.sec,
+#main-content .page-hero + #what-youll-get.sec{
   padding-top:calc(var(--sec-py) * 0.4);
 }
 
@@ -2157,8 +2161,9 @@ section#letter.sec{padding-top:calc(var(--sec-py) * 0.4);}
   padding-top:calc(var(--sec-py) * 0.4);
 }
 
-/* Events page - first section after hero */
-#main-content .page-hero + #upcoming.sec{
+/* Events page - first section after hero (id was "upcoming", now "events") */
+#main-content .page-hero + #upcoming.sec,
+#main-content .page-hero + #events.sec{
   padding-top:calc(var(--sec-py) * 0.4);
 }
 #main-content #upcoming.sec:has(+ .sec.sec-cta){
@@ -2170,6 +2175,11 @@ section#letter.sec{padding-top:calc(var(--sec-py) * 0.4);}
 
 /* Contact page - first section after hero */
 #main-content .page-hero + #contact-form.sec{
+  padding-top:calc(var(--sec-py) * 0.4);
+}
+
+/* Security page - first section after hero */
+#main-content .page-hero + #standards.sec{
   padding-top:calc(var(--sec-py) * 0.4);
 }
 
