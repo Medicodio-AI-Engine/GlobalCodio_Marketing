@@ -2,6 +2,7 @@
 import React, { useRef } from 'react';
 import { Hero } from '../components/Hero.jsx';
 import { EventBanner } from '../components/EventBanner.jsx';
+import { EventModal } from '../components/EventModal.jsx';
 // import { OperatingSystem } from '../components/OperatingSystem.jsx';
 import { AgentOrbit, Testimonial, Metrics, ValueLevers, Certifications, CTA } from '../components/ContentSections.jsx';
 
@@ -381,6 +382,7 @@ const AiSavings = () => (
 export default function Home({ nextEvent } = {}) {
   return (
     <>
+      <EventModal event={nextEvent} />
       <EventBanner event={nextEvent} />
       <Hero />
       <FounderBand />

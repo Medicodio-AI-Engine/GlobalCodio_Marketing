@@ -7441,3 +7441,159 @@ section#letter.sec{padding-top:calc(var(--sec-py) * 0.4);}
 @media(max-width:900px){
   .about-disclosure{grid-template-columns:1fr;gap:var(--space-xl);}
 }
+
+/* ── Home event modal - first-visit announcement (native <dialog>) ── */
+.event-modal{
+  /* A modal <dialog> is centred in the top layer by `margin:auto` + `inset:0`;
+     the global reset zeroes margins, so restore it explicitly. */
+  margin:auto;
+  padding:0;
+  border:none;
+  background:transparent;
+  color:var(--ink);
+  max-width:min(calc(100vw - 32px), calc(860px * var(--ui-scale)));
+  width:100%;
+  max-height:calc(100dvh - 32px);
+  overflow:visible;
+}
+.event-modal[open]{ animation:eventModalIn .45s cubic-bezier(.2,.85,.3,1.05) both; }
+.event-modal::backdrop{
+  background:rgba(11,19,36,.58);
+  backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(4px);
+}
+.event-modal[open]::backdrop{ animation:eventModalFade .35s ease both; }
+/* Don't let the page scroll behind an open modal. */
+html:has(.event-modal[open]){ overflow:hidden; }
+
+.event-modal-panel{
+  position:relative;
+  display:grid;
+  grid-template-columns:1fr;
+  max-height:calc(100dvh - 32px);
+  overflow:auto;
+  background:#fff;
+  /* No border: it would take layout space and inset the poster by 1px, leaving a
+     pale ring around it. The hairline is drawn outside the box instead. */
+  border:none;
+  border-radius:calc(24px * var(--ui-scale));
+  box-shadow:0 0 0 1px var(--line),
+             0 calc(40px * var(--ui-scale)) calc(90px * var(--ui-scale)) calc(-24px * var(--ui-scale)) rgba(11,19,36,.55);
+}
+.event-modal-panel.has-image{ grid-template-columns:minmax(0, 5fr) minmax(0, 6fr); }
+
+.event-modal-media{
+  position:relative;
+  background:var(--blue-tint-2);
+  min-height:100%;
+}
+.event-modal-media img{
+  /* The poster sets the modal height and is shown whole - event posters carry
+     their own text (date, city) along the bottom edge, so never crop them. */
+  display:block;
+  width:100%;
+  height:auto;
+}
+
+.event-modal-body{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:calc(18px * var(--ui-scale));
+  padding:calc(44px * var(--ui-scale)) calc(40px * var(--ui-scale));
+}
+.event-modal-eyebrow{ display:flex; align-items:center; gap:calc(12px * var(--ui-scale)); flex-wrap:wrap; }
+.event-modal-kicker{
+  font-family:var(--mono);
+  font-size:calc(11px * var(--ui-scale));
+  font-weight:600;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.event-modal-title{
+  margin:0;
+  font-family:var(--display);
+  font-weight:400;
+  font-size:calc(44px * var(--ui-scale));
+  line-height:1.05;
+  letter-spacing:-.01em;
+  color:var(--ink);
+  text-wrap:balance;
+}
+.event-modal-meta{
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:flex;
+  flex-direction:column;
+  gap:calc(10px * var(--ui-scale));
+  font-family:var(--sans);
+  font-size:calc(15.5px * var(--ui-scale));
+  color:var(--ink-2);
+}
+.event-modal-meta li{ display:flex; align-items:center; gap:calc(10px * var(--ui-scale)); }
+.event-modal-meta svg{ flex-shrink:0; color:var(--blue); }
+.event-modal-format{
+  margin:0;
+  font-size:calc(14px * var(--ui-scale));
+  color:var(--muted);
+}
+.event-modal-actions{
+  display:flex;
+  align-items:stretch; /* primary + secondary buttons share one height */
+  gap:calc(12px * var(--ui-scale));
+  flex-wrap:wrap;
+  margin-top:calc(6px * var(--ui-scale));
+}
+
+.event-modal-close{
+  position:absolute;
+  top:calc(14px * var(--ui-scale));
+  right:calc(14px * var(--ui-scale));
+  z-index:2;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:calc(38px * var(--ui-scale));
+  height:calc(38px * var(--ui-scale));
+  padding:0;
+  border:1px solid var(--line);
+  border-radius:50%;
+  background:rgba(255,255,255,.92);
+  color:var(--ink-2);
+  cursor:pointer;
+  transition:background-color .2s var(--ease-house),color .2s var(--ease-house),transform .2s var(--ease-house);
+}
+.event-modal-close:hover{ background:var(--ink); color:#fff; transform:rotate(90deg); }
+.event-modal-close:focus-visible,
+.event-modal-actions .btn:focus-visible{ outline:2px solid var(--blue); outline-offset:2px; }
+
+@keyframes eventModalIn{
+  from{ opacity:0; transform:translateY(calc(18px * var(--ui-scale))) scale(.96); }
+  to{ opacity:1; transform:translateY(0) scale(1); }
+}
+@keyframes eventModalFade{ from{ opacity:0; } to{ opacity:1; } }
+
+/* Narrow screens - poster stacks above the copy, shown whole rather than cropped. */
+@media (max-width:760px){
+  .event-modal-panel.has-image{ grid-template-columns:1fr; }
+  .event-modal-media{ min-height:0; padding:calc(20px * var(--ui-scale)) calc(20px * var(--ui-scale)) 0; }
+  .event-modal-media img{
+    height:auto;
+    max-height:34dvh;
+    width:auto;
+    max-width:100%;
+    margin:0 auto;
+    object-fit:contain;
+    border-radius:calc(12px * var(--ui-scale));
+  }
+  .event-modal-body{ padding:calc(26px * var(--ui-scale)) calc(24px * var(--ui-scale)) calc(28px * var(--ui-scale)); }
+  .event-modal-title{ font-size:calc(36px * var(--ui-scale)); }
+  .event-modal-actions .btn{ flex:1 1 100%; }
+}
+@media (prefers-reduced-motion:reduce){
+  .event-modal[open],
+  .event-modal[open]::backdrop{ animation:eventModalFade .2s ease both; }
+  .event-modal-close:hover{ transform:none; }
+}

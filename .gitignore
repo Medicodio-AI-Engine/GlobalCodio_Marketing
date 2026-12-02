@@ -70,3 +70,10 @@ sanity/seed-*-draft.mjs
 
 # Firecrawl local scrape cache
 .firecrawl/
+
+# Impeccable design tool state
+.impeccable/
+
+# LinkedIn banners / headers and poster exports (local marketing assets)
+linkedin-headers/
+aila-ca-chapters-poster.*
